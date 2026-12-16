@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Boxing Coach</title>
+<meta name="claude:search" content="A boxing coach web app for a phone. Pick a workout or a live round, prop the phone up, and it calls combos out loud, times rounds and rests, and uses the camera to spot jabs, crosses, hooks, uppercuts, slips and rolls and give form tips. Red fight-poster look with a hanging heavy bag; similar to a round timer or a shadow boxing trainer.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Boxing Coach">
+<meta name="theme-color" content="#c8102e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--ink:#16161a;--soft:#5b5b66;--line:#e2e2e7;--card:#f5f5f7;--red:#c8102e;--band:#c8102e;--blue:#1747d1;--good:#118a4a}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121215;--ink:#ececf0;--soft:#a3a3ad;--line:#2c2c33;--card:#1b1b20;--band:#9e0c22;--blue:#6b8cff;--good:#3ddc84}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121215;--ink:#ececf0;--soft:#a3a3ad;--line:#2c2c33;--card:#1b1b20;--band:#9e0c22;--blue:#6b8cff;--good:#3ddc84}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Barlow,system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(44px,11vw,72px);font-weight:800}
+h2{font-size:34px;font-weight:700;margin-bottom:12px}
+h3{font-size:24px;font-weight:700}
+p{margin:0 0 10px}
+button,select,input{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:10px 18px;font-weight:600}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) 0 max(16px,env(safe-area-inset-right))}
+.band{background:var(--band);color:#fff;padding-top:max(20px,env(safe-area-inset-top))}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:end;padding-bottom:24px}
+.hero p{font-size:18px;max-width:34ch;opacity:.95}
+.hero svg{width:100%;height:auto;max-height:340px;display:block}
+.heroBtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btnW{background:#fff;color:var(--red)}
+.btnO{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7)}
+.btnB{background:var(--blue);color:#fff}
+.btnG{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+section{padding:28px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.card{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.card .meta{color:var(--soft);font-size:15px}
+.card button{margin-top:auto;align-self:flex-start}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);margin-left:8px;vertical-align:middle;font-family:Barlow,sans-serif}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:12px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--soft);font-weight:500}
+select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px}
+.tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:14px}
+.tips ol{margin:6px 0 0;padding-left:20px}
+.tips li{margin-bottom:4px}
+.hist{display:flex;flex-direction:column;gap:6px}
+.hrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:15px}
+.hbar{height:10px;border-radius:5px;background:var(--red)}
+.muted{color:var(--soft)}
+footer{padding:28px 0 calc(28px + env(safe-area-inset-bottom));color:var(--soft);font-size:14px}
+footer a{color:inherit}
+/* run screen */
+#run{position:fixed;inset:0;background:#0b0b0d;color:#f4f4f6;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:8px;z-index:5}
+#run[hidden],#summary[hidden],#home[hidden]{display:none}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+#rRound{font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;color:#ff4d5e}
+#rTime{font-family:"Barlow Condensed",sans-serif;font-size:clamp(64px,22vw,150px);font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
+#rPhase{font-size:18px;color:#c7c7cf}
+.body{flex:1;display:grid;grid-template-rows:auto auto;gap:8px;min-height:0}
+.stage{position:relative;background:#18181c;border-radius:14px;overflow:hidden;aspect-ratio:4/3;max-height:46vh;width:100%;justify-self:center}
+.stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mirror{transform:scaleX(-1)}
+#stageMsg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:18px;color:#c7c7cf}
+#rCall{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(40px,12vw,96px);line-height:1;text-align:center;min-height:1em}
+#rNote{text-align:center;font-size:20px;min-height:1.5em;font-weight:600}
+#rNote.ok{color:#3ddc84}#rNote.bad{color:#ff8080}
+#rTip{text-align:center;font-size:18px;color:#ffd7dc;min-height:1.4em}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.chip{background:#1f1f25;border-radius:10px;padding:6px 12px;font-size:16px;text-align:center}
+.chip b{font-family:"Barlow Condensed",sans-serif;font-size:26px;display:block;line-height:1}
+#rSeen{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:30px}
+#rSeen span{background:#2a2a32;border-radius:8px;padding:2px 10px;font-size:15px}
+#checks{list-style:none;margin:0;padding:0;font-size:17px;display:grid;gap:4px}
+#checks li::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:#ff6b6b}
+#checks li.ok::before{background:#3ddc84}
+.ctrls{display:flex;gap:10px;justify-content:center}
+.ctrls button{min-width:120px;font-size:18px}
+.dark{background:#26262d;color:#fff}
+.redb{background:#c8102e;color:#fff}
+@media (orientation:landscape) and (max-height:600px){
+  .body{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-rows:none}
+  .stage{max-height:none;height:100%;aspect-ratio:auto}
+  #rTime{font-size:clamp(48px,14vh,110px)}
+}
+/* summary */
+#summary{padding-top:max(16px,env(safe-area-inset-top))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:12px;margin:14px 0}
+.kpi{background:var(--card);border-radius:14px;padding:14px}
+.kpi b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:44px;line-height:1;color:var(--red)}
+.mix{display:grid;gap:6px;max-width:640px}
+.mrow{display:grid;grid-template-columns:8.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center}
+.mbar{height:14px;border-radius:7px;background:var(--blue)}
+table{border-collapse:collapse;width:100%;max-width:640px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
+th{font-size:14px;color:var(--soft);font-weight:600}
+@media (max-width:640px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,.62fr)}.hero p{font-size:16px}h2{font-size:30px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="home">
+  <div class="band">
+    <div class="wrap hero">
+      <div>
+        <h1>Boxing Coach</h1>
+        <p>Prop your phone up, pick a workout and box. It calls the combos, times your rounds, watches your form through the camera and tells you what to fix.</p>
+        <div class="heroBtns">
+          <button class="btnW" id="quickStart">Start a live round</button>
+          <button class="btnO" id="checkBtn">Camera check</button>
+        </div>
+      </div>
+      <svg viewBox="0 0 220 300" role="img" aria-label="A heavy punching bag hanging from a chain">
+        <line x1="110" y1="0" x2="110" y2="34" stroke="#fff" stroke-width="5" stroke-dasharray="8 5"/>
+        <path d="M110 34 L66 62 M110 34 L154 62" stroke="#fff" stroke-width="4" fill="none"/>
+        <rect x="58" y="58" width="104" height="226" rx="26" fill="#1a1a1f"/>
+        <rect x="58" y="58" width="104" height="30" rx="14" fill="#33333b"/>
+        <rect x="58" y="146" width="104" height="18" fill="#fff"/>
+        <rect x="58" y="252" width="104" height="14" fill="#33333b"/>
+        <path d="M74 100 Q70 170 76 240" stroke="#3a3a44" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <g transform="translate(150 200) rotate(-18)">
+          <path d="M0 0 h44 a22 22 0 0 1 22 22 v18 a22 22 0 0 1 -22 22 h-34 a10 10 0 0 1 -10 -10 z" fill="#fff"/>
+          <rect x="-26" y="10" width="30" height="40" rx="6" fill="#ffd3d9"/>
+          <path d="M40 18 v30" stroke="#c8102e" stroke-width="4" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section>
+      <h2>Workouts</h2>
+      <div class="grid" id="wlist"></div>
+    </section>
+
+    <section>
+      <h2>Live coach</h2>
+      <p class="muted">Set your rounds. The coach picks combos, watches which ones you miss, calls those more and speeds up when you are sharp.</p>
+      <div class="form">
+        <label>Rounds<select id="lvRounds"></select></label>
+        <label>Round length<select id="lvWork"><option value="60">1 min</option><option value="120">2 min</option><option value="180" selected>3 min</option><option value="240">4 min</option><option value="300">5 min</option></select></label>
+        <label>Rest<select id="lvRest"><option value="30">30 s</option><option value="45">45 s</option><option value="60" selected>1 min</option><option value="90">90 s</option></select></label>
+        <label>Level<select id="lvLevel"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Hard</option></select></label>
+        <label>Focus<select id="lvFocus"><option value="all">All round</option><option value="defence">Defence</option><option value="power">Power</option><option value="speed">Speed</option></select></label>
+        <button class="btnB" id="lvStart">Start live coach</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Settings</h2>
+      <div class="form">
+        <label>I'm training<select id="stMode"><option value="shadow">Shadow boxing</option><option value="bag">On the heavy bag</option></select></label>
+        <label>Stance<select id="stStance"><option value="orthodox">Orthodox (left foot forward)</option><option value="southpaw">Southpaw (right foot forward)</option></select></label>
+        <label>Combo calls<select id="stNames"><option value="1">Names (jab, cross)</option><option value="0">Numbers (1, 2)</option></select></label>
+        <label>Voice<select id="stVoice"><option value="1">On</option><option value="0">Off</option></select></label>
+        <label>Voice speed<select id="stRate"><option value="0.9">Slower</option><option value="1">Normal</option><option value="1.15">Faster</option><option value="1.3">Fastest</option></select></label>
+        <label>Camera coaching<select id="stCam"><option value="1">On</option><option value="0">Off (timer and calls only)</option></select></label>
+        <label>Tracking<select id="stModel"><option value="lite">Fast</option><option value="full">More accurate</option></select></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Setting up the phone</h2>
+      <div class="tips">
+        <div class="card"><h3>Shadow boxing</h3><ol>
+          <li>Stand the phone up at chest height, screen facing you, 2 to 3 metres away.</li>
+          <li>Your head, both hands and hips should be in the picture. Feet too if you want stance tips.</li>
+          <li>Face the phone. Light in front of you, not behind you.</li>
+        </ol></div>
+        <div class="card"><h3>Heavy bag</h3><ol>
+          <li>Put the phone to the side of the bag, about 45 degrees from where you stand, so the bag doesn't hide your arms.</li>
+          <li>Keep 2 to 3 metres back so the swinging bag stays out of the way.</li>
+          <li>Run Camera check first and throw a few punches to see what it picks up.</li>
+        </ol></div>
+        <div class="card"><h3>On the iPhone</h3><ol>
+          <li>Set Auto-Lock to Never while you train, or the screen may sleep.</li>
+          <li>Flip the ring/silent switch to ring, and turn the volume up, so you hear the calls.</li>
+          <li>Share, then Add to Home Screen, to open it like an app.</li>
+        </ol></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Your sessions</h2>
+      <div class="hist" id="hist"></div>
+    </section>
+
+    <footer>
+      Everything runs on your phone. The camera picture is never recorded or sent anywhere. Pose tracking: Google MediaPipe Pose Landmarker (Apache 2.0). Fonts: Barlow (SIL Open Font License). The coach reads body position, not impact, so treat its counts as a guide.
+    </footer>
+  </div>
+</div>
+
+<div id="run" hidden>
+  <div class="top"><span id="rRound">Get ready</span><span id="rPhase"></span></div>
+  <div id="rTime">0:00</div>
+  <div class="body">
+    <div class="stage" id="stage">
+      <video id="cam" class="mirror" playsinline muted autoplay></video>
+      <canvas id="ov" class="mirror"></canvas>
+      <div id="stageMsg"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;justify-content:center">
+      <div id="rCall"></div>
+      <div id="rNote"></div>
+      <div id="rSeen"></div>
+      <ul id="checks" hidden></ul>
+      <div id="rTip"></div>
+      <div class="chips">
+        <div class="chip"><b id="sPunch">0</b>punches</div>
+        <div class="chip"><b id="sCombo">–</b>combos</div>
+        <div class="chip"><b id="sGuard">–</b>guard up</div>
+      </div>
+    </div>
+  </div>
+  <div class="ctrls">
+    <button class="dark" id="pauseBtn">Pause</button>
+    <button class="redb" id="endBtn">End</button>
+  </div>
+</div>
+
+<div id="summary" hidden>
+  <div class="wrap">
+    <h1 id="smTitle">Session done</h1>
+    <p class="muted" id="smSub"></p>
+    <div class="kpis" id="smKpis"></div>
+    <section><h2>Punch mix</h2><div class="mix" id="smMix"></div></section>
+    <section><h2>Rounds</h2><div class="scroll"><table id="smRounds"></table></div></section>
+    <section><h2>What to work on</h2><div id="smFix"></div></section>
+    <div style="padding:20px 0 calc(30px + env(safe-area-inset-bottom))"><button class="btnB" id="smHome">Back to workouts</button></div>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
